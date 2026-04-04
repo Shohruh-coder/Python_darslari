@@ -1,0 +1,5 @@
+get 
+clear
+items
+keys 
+shu metodlarni ko'rib chiqishimiz kerak

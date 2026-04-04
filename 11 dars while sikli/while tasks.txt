@@ -1,0 +1,23 @@
+1. While siklidan foydalanib print qiling:
+1
+22
+333
+4444
+55555
+
+2. While dan foydalanib sondagi raqamlar yig'indisini topadigan dastur tuzing.
+input: 555   output: 15
+input: 8125   output: 16
+
+3. While orqali 1 dan 100 gacha bo'lgan toq solar yig'indisini topuvchi dastur tuzing
+
+
+3. While orrqali Ro'yxatdagi 2-eng katta sonni topuvchi dastur yozing
+
+4. Taxmin qilish o'yinini simulyatsiya qiladigan dastur yarating. 
+Dastur 1 dan 100 gacha bo'lgan tasodifiy sonni yaratishi va 
+foydalanuvchidan raqamni taxmin qilishni so'rashi kerak. 
+Agar foydalanuvchi taxmini haqiqiy raqamdan yuqori bo'lsa, dastur "Juda baland!" va 
+foydalanuvchidan yana taxmin qilishni so'rang. Xuddi shunday, agar foydalanuvchining 
+taxmini haqiqiy raqamdan past bo'lsa, dastur "Juda past!" va foydalanuvchidan yana taxmin 
+qilishni so'rang. Dastur foydalanuvchidan to'g'ri raqamni topmaguncha taxmin qilishni so'rashi kerak.

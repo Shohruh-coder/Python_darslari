@@ -1,0 +1,363 @@
+﻿<!--
+  ================================================
+  LAYLO SAYT Telegram Bot ulash widgeti
+  Bu kodni laylo2006.netlify.app saytiga qo'shing
+  ================================================
+  
+  SERVER_URL ni o'zingizning server manziliga almashtiring!
+  Masalan: https://yourserver.com yoki ngrok URL
+  ================================================
+-->
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laylo bilan bog'lanish</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #0d9488;
+  --teal-light: #ccfbf1;
+  --amber: #f59e0b;
+  --ink: #0f172a;
+  --bg: #f0fdfa;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --white: #ffffff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem;
+}
+
+.widget-wrap {
+  width: 100%; max-width: 580px;
+}
+
+.widget-header {
+  text-align: center; margin-bottom: 2rem;
+}
+.widget-header .emoji { font-size: 3rem; margin-bottom: 0.5rem; }
+.widget-header h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem; color: var(--ink);
+}
+.widget-header p { color: var(--muted); font-size: 0.95rem; margin-top: 0.4rem; }
+
+/* TABS */
+.form-tabs {
+  display: flex; gap: 0.5rem;
+  background: var(--white); border-radius: 16px; padding: 0.5rem;
+  border: 1px solid var(--border); margin-bottom: 1.5rem;
+}
+.ftab {
+  flex: 1; padding: 0.65rem; border-radius: 10px;
+  font-size: 0.8rem; font-weight: 600; text-align: center;
+  cursor: pointer; transition: all 0.2s;
+  color: var(--muted); border: none; background: transparent;
+  font-family: 'DM Sans', sans-serif;
+}
+.ftab.active { background: var(--teal); color: white; }
+
+/* FORM */
+.form-card {
+  background: var(--white);
+  border-radius: 24px; padding: 2rem;
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.07);
+}
+
+.form-panel { display: none; }
+.form-panel.active { display: block; }
+
+.form-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.4rem; color: var(--ink);
+  margin-bottom: 1.5rem;
+}
+
+.field {
+  margin-bottom: 1.2rem;
+}
+.field label {
+  display: block;
+  font-size: 0.82rem; font-weight: 600;
+  color: var(--ink); margin-bottom: 0.4rem;
+  letter-spacing: 0.3px;
+}
+.field input, .field textarea, .field select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  color: var(--ink);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+  background: var(--bg);
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(13,148,136,0.12);
+}
+.field textarea { resize: vertical; min-height: 100px; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width:480px) { .field-row { grid-template-columns: 1fr; } }
+
+.submit-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--teal), #0f766e);
+  color: white; border: none; border-radius: 12px;
+  padding: 0.9rem; font-size: 1rem; font-weight: 700;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 6px 25px rgba(13,148,136,0.3);
+  margin-top: 0.5rem;
+}
+.submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(13,148,136,0.4); }
+.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* SUCCESS */
+.success-box {
+  display: none;
+  text-align: center; padding: 2rem;
+  background: linear-gradient(135deg, #f0fdfa, #fdf4ff);
+  border-radius: 16px; border: 1px solid var(--teal-light);
+}
+.success-box .big { font-size: 3rem; margin-bottom: 0.5rem; }
+.success-box h3 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; color: var(--ink); }
+.success-box p { color: var(--muted); margin-top: 0.4rem; font-size: 0.9rem; }
+.success-box .btn-again {
+  margin-top: 1.2rem;
+  display: inline-block; padding: 0.6rem 1.5rem;
+  border-radius: 50px; background: var(--teal); color: white;
+  font-weight: 700; font-size: 0.85rem; cursor: pointer;
+  border: none; font-family: 'DM Sans', sans-serif;
+}
+
+.error-msg {
+  color: #dc2626; font-size: 0.82rem; margin-top: 0.5rem;
+  display: none; padding: 0.6rem 1rem;
+  background: #fef2f2; border-radius: 8px;
+}
+
+.tg-badge {
+  display: flex; align-items: center; gap: 0.5rem;
+  justify-content: center; margin-top: 1.2rem;
+  font-size: 0.78rem; color: var(--muted);
+}
+.tg-badge span { color: var(--teal); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="widget-wrap">
+  <div class="widget-header">
+
+    <h1>Laylo bilan bog'laning</h1>
+    <p>Xabaringiz Telegram bot orqali darhol yetib boradi</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="form-tabs">
+    <button class="ftab active" onclick="switchForm('contact')">Xabar</button>
+    <button class="ftab" onclick="switchForm('quiz')">Quiz natijasi</button>
+    <button class="ftab" onclick="switchForm('question')">Savol</button>
+  </div>
+
+  <div class="form-card">
+
+    <!-- CONTACT FORM -->
+    <div class="f orm-panel active" id="form-contact">
+      <div class="form-title">Xabar yuboring</div>
+      <form id="contactForm" onsubmit="submitForm(event,'contact')">
+        <div class="field-row">
+          <div class="field">
+            <label>Ismingiz *</label>
+            <input type="text" name="ism" required placeholder="Ism Familiya">
+          </div>
+          <div class="field">
+            <label>Telefon</label>
+            <input type="tel" name="telefon" placeholder="+998 90 123 45 67">
+          </div>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="email@example.com">
+        </div>
+        <div class="field">
+          <label>Xabaringiz *</label>
+          <textarea name="xabar" required placeholder="Xabaringizni yozing..."></textarea>
+        </div>
+        <div class="error-msg" id="err-contact"></div>
+        <button type="submit" class="submit-btn" id="btn-contact">
+          Yuborish Telegram Bot
+        </button>
+      </form>
+    </div>
+
+    <!-- QUIZ RESULT FORM -->
+    <div class="form-panel" id="form-quiz">
+      <div class="form-title">Quiz natijangizni yuboring</div>
+      <form id="quizForm" onsubmit="submitForm(event,'quiz')">
+        <div class="field">
+          <label>Ismingiz *</label>
+          <input type="text" name="ism" required placeholder="Ism Familiya">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Ball (masalan: 8/10)</label>
+            <input type="text" name="ball" placeholder="8/10">
+          </div>
+          <div class="field">
+            <label>Quiz turi</label>
+            <select name="quiz_turi">
+              <option value="Ingliz tili Quiz">Ingliz tili Quiz</option>
+              <option value="Grammar Quiz">Grammar Quiz</option>
+              <option value="Vocabulary Quiz">Vocabulary Quiz</option>
+              <option value="Word Game">Word Game</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Izoh (ixtiyoriy)</label>
+          <textarea name="izoh" rows="3" placeholder="Qiyinchiliklar, fikrlar..."></textarea>
+        </div>
+        <input type="hidden" name="tur" value="Quiz natijasi">
+        <div class="error-msg" id="err-quiz"></div>
+        <button type="submit" class="submit-btn" id="btn-quiz">
+          рџ“¤ Natijani yuborish Bot
+        </button>
+      </form>
+    </div>
+
+    <!-- QUESTION FORM -->
+    <div class="form-panel" id="form-question">
+      <div class="form-title">Savol yuboring</div>
+      <form id="questionForm" onsubmit="submitForm(event,'question')">
+        <div class="field-row">
+          <div class="field">
+            <label>Ismingiz *</label>
+            <input type="text" name="ism" required placeholder="Ism">
+          </div>
+          <div class="field">
+            <label>Mavzu</label>
+            <select name="mavzu">
+              <option value="Ingliz tili grammatikasi">Grammatika</option>
+              <option value="So'z boyligi">So'z boyligi</option>
+              <option value="Talaffuz">Talaffuz</option>
+              <option value="IELTS">IELTS</option>
+              <option value="Boshqa">Boshqa</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Savolingiz *</label>
+          <textarea name="savol" required placeholder="Ingliz tili bo'yicha savolingizni yozing..."></textarea>
+        </div>
+        <input type="hidden" name="tur" value="Savol">
+        <div class="error-msg" id="err-question"></div>
+        <button type="submit" class="submit-btn" id="btn-question">
+          Savol yuborish Bot
+        </button>
+      </form>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-box" id="successBox">
+      <div class="big">push</div>
+      <h3>Muvaffaqiyatli yuborildi!</h3>
+      <p>Ma'lumotingiz Telegram botga yetib bordi.<br>Laylo tez orada javob beradi!</p>
+      <button class="btn-again" onclick="hideSuccess()">Yana yuborish</button>
+    </div>
+
+    <div class="tg-badge">
+      Powered by <span>Laylo Bot</span> В· Telegram
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// SERVER_URL ni o'zingizning serveringizga almashtiring!
+// Masalan ngrok ishlatayotgan bo'lsangiz: https://abc123.ngrok.io
+// Railway: https://your-app.railway.app
+// ================================================================
+const SERVER_URL = "http://localhost:5000";
+
+function switchForm(id) {
+  document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+  document.getElementById('form-' + id).classList.add('active');
+  event.target.classList.add('active');
+  hideSuccess();
+}
+
+async function submitForm(e, formId) {
+  e.preventDefault();
+  const form = e.target;
+  const btn = document.getElementById('btn-' + formId);
+  const err = document.getElementById('err-' + formId);
+  err.style.display = 'none';
+
+  if (formId !== 'quiz') {
+    err.textContent = "Faqat ishlangan misol (quiz) natijasini yuborish mumkin.";
+    err.style.display = 'block';
+    return;
+  }
+
+  // Form ma'lumotlarini yig'ish
+  const data = {};
+  new FormData(form).forEach((v, k) => { if(v) data[k] = v; });
+  data.tur = data.tur || formId;
+  data.sayt = "laylo2006.netlify.app";
+
+  btn.disabled = true;
+  btn.textContent = "Yuborilmoqda...";
+
+  try {
+    const res = await fetch(SERVER_URL + "/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const json = await res.json();
+
+    if (res.ok && json.ok) {
+      form.reset();
+      showSuccess();
+    } else {
+      throw new Error(json.xato || "Server xatosi");
+    }
+  } catch(ex) {
+    err.textContent = "вќЊ Xato: " + ex.message + ". Server ishlamoqdami?";
+    err.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "рџ“¤ Yuborish’ Telegram Bot";
+  }
+}
+
+function showSuccess() {
+  document.querySelectorAll('.form-panel').forEach(p => p.style.display = 'none');
+  document.getElementById('successBox').style.display = 'block';
+}
+
+function hideSuccess() {
+  document.querySelectorAll('.form-panel').forEach(p => p.style.display = '');
+  document.querySelectorAll('.form-panel.active').forEach(p => p.style.display = 'block');
+  document.getElementById('successBox').style.display = 'none';
+}
+</script>
+</body>
+</html>
+
+
